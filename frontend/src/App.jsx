@@ -3,6 +3,9 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import PlaceholderPage from "./pages/PlaceholderPage";
+import Register from "./pages/Register";
+import Login from "./pages/Login";
+import Menu from "./pages/Menu";
 
 function App() {
   return (
@@ -11,10 +14,10 @@ function App() {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route
-            path="/menu"
-            element={<PlaceholderPage title="Our Menu" description="Explore our freshly prepared dishes." />}
-          />
+         
+         <Route path="/menu" element={<Menu />} />
+
+
           <Route
             path="/cart"
             element={<PlaceholderPage title="Your Cart" description="Your selected dishes will appear here." />}
@@ -23,14 +26,11 @@ function App() {
             path="/reservations"
             element={<PlaceholderPage title="Reservations" description="Book a table for your next visit." />}
           />
-          <Route
-            path="/login"
-            element={<PlaceholderPage title="Login" description="Sign in to your restaurant account." />}
-          />
-          <Route
-            path="/register"
-            element={<PlaceholderPage title="Create an Account" description="Join us and enjoy a better dining experience." />}
-          />
+
+        <Route path="/login" element={<Login />} />
+
+         <Route path="/register" element={<Register />} />
+
           <Route
             path="/my-orders"
             element={<PlaceholderPage title="My Orders" description="View your previous and current orders." />}
