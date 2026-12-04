@@ -4,11 +4,14 @@ const cors = require("cors");
 require("dotenv").config();
 
 const pool = require("./config/db");
+const userRoutes = require("./routes/userRoutes");
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+app.use("/api/users", userRoutes);
 
 // Home route
 app.get("/", (req, res) => {
