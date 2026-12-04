@@ -132,9 +132,155 @@ const updateReservationStatus = async (req, res) => {
     res.status(500).json({ message: "Unable to update reservation." });
   }
 };
+
+
+// Get all menu items, including unavailable items
+const getAdminMenuItems = async (req, res) => {
+  try {
+    const [items] = await pool.query(
+      "SELECT * FROM menu_items ORDER BY id DESC"
+    );
+
+    res.json({ items });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Unable to load menu items." });
+  }
+};
+
+// Add a menu item
+const createMenuItem = async (req, res) => {
+  try {
+    const {
+      name,
+      description,
+      price,
+      category,
+      image_url
+    } = req.body;
+
+    if (
+      !name?.trim() ||
+      price === undefined ||
+      price === "" ||
+      !category?.trim()
+    ) {
+      return res.status(400).json({
+        message: "Name, price, and category are required."
+      });
+    }
+
+    if (!Number.isFinite(Number(price)) || Number(price) < 0) {
+      return res.status(400).json({
+        message: "Please enter a valid price."
+      });
+    }
+
+    const [result] = await pool.query(
+      `INSERT INTO menu_items
+       (name, description, price, category, image_url, is_available)
+       VALUES (?, ?, ?, ?, ?, 1)`,
+      [
+        name.trim(),
+        description || "",
+        Number(price),
+        category.trim(),
+        image_url || ""
+      ]
+    );
+
+    res.status(201).json({
+      message: "Menu item added successfully.",
+      itemId: result.insertId
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Unable to add menu item." });
+  }
+};
+
+// Edit a menu item
+const updateMenuItem = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+      name,
+      description,
+      price,
+      category,
+      image_url,
+      is_available
+    } = req.body;
+
+    if (
+      !name?.trim() ||
+      price === undefined ||
+      price === "" ||
+      !category?.trim() ||
+      !Number.isFinite(Number(price)) ||
+      Number(price) < 0
+    ) {
+      return res.status(400).json({
+        message: "Please provide valid menu item details."
+      });
+    }
+
+    const [result] = await pool.query(
+      `UPDATE menu_items
+       SET name = ?, description = ?, price = ?,
+           category = ?, image_url = ?, is_available = ?
+       WHERE id = ?`,
+      [
+        name.trim(),
+        description || "",
+        Number(price),
+        category.trim(),
+        image_url || "",
+        is_available ? 1 : 0,
+        id
+      ]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Menu item not found." });
+    }
+
+    res.json({ message: "Menu item updated successfully." });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Unable to update menu item." });
+  }
+};
+
+// Remove a menu item from the customer-facing menu
+const deleteMenuItem = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Soft delete: preserve old order history
+    const [result] = await pool.query(
+      "UPDATE menu_items SET is_available = 0 WHERE id = ?",
+      [id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Menu item not found." });
+    }
+
+    res.json({ message: "Menu item removed from the menu." });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Unable to remove menu item." });
+  }
+};
+
 module.exports = {
   getAllOrders,
   updateOrderStatus,
   getAllReservations,
-  updateReservationStatus
+  updateReservationStatus,
+  getAdminMenuItems,
+  createMenuItem,
+  updateMenuItem,
+  deleteMenuItem
 };

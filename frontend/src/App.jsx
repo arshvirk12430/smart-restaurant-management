@@ -12,6 +12,8 @@ import MyOrders from "./pages/MyOrders";
 import Reservations from "./pages/Reservations";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminReservations from "./pages/AdminReservations";
+import AdminOrders from "./pages/AdminOrders";
+import AdminMenu from "./pages/AdminMenu";
 
 function App() {
   return (
@@ -28,21 +30,20 @@ function App() {
           <Route path="/register" element={<Register />} />
          <Route path="/my-orders" element={<MyOrders />} />
 
+
 <Route path="/admin" element={<AdminDashboard />} />
 
 <Route
   path="/admin/menu"
-  element={<PlaceholderPage title="Manage Menu" description="Add, edit, and remove menu items." />}
+  element={<AdminMenu />}
 />
+<Route path="/admin/orders" element={<AdminOrders />} />
 
-<Route
-  path="/admin/orders"
-  element={<PlaceholderPage title="Manage Orders" description="Review and update customer orders." />}
-/>
 <Route
   path="/admin/reservations"
   element={<AdminReservations />}
 />
+
 
           <Route
             path="*"

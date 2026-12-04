@@ -8,10 +8,21 @@ const {
   getAllOrders,
   updateOrderStatus,
   getAllReservations,
-  updateReservationStatus
+  updateReservationStatus,
+  getAdminMenuItems,
+  createMenuItem,
+  updateMenuItem,
+  deleteMenuItem
 } = require("../controllers/adminController");
 
+
 router.use(verifyToken, requireAdmin);
+
+// Menu management
+router.get("/menu", getAdminMenuItems);
+router.post("/menu", createMenuItem);
+router.put("/menu/:id", updateMenuItem);
+router.delete("/menu/:id", deleteMenuItem);
 
 // Orders
 router.get("/orders", getAllOrders);
