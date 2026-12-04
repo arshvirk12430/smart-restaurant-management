@@ -30,6 +30,28 @@ function Menu() {
         fetchMenu();
     }, []);
 
+    // Add item to cart
+    const addToCart = (item) => {
+        const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+
+        const existingItem = cart.find(
+            cartItem => cartItem.id === item.id
+        );
+
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push({
+                ...item,
+                quantity: 1
+            });
+        }
+
+        localStorage.setItem("cart", JSON.stringify(cart));
+
+        alert(`${item.name} added to cart!`);
+    };
+
     if (loading) return <h2>Loading menu...</h2>;
 
     if (error) return <p>{error}</p>;
@@ -37,6 +59,7 @@ function Menu() {
     return (
         <div className="container py-5">
             <h1 className="text-center mb-4">Our Menu</h1>
+
             <p className="text-center mb-5">
                 Discover delicious dishes at Olive & Ember.
             </p>
@@ -46,7 +69,9 @@ function Menu() {
                     <div className="col-md-4 mb-4" key={item.id}>
                         <div className="card h-100 shadow-sm">
                             <div className="card-body">
-                                <h5 className="card-title">{item.name}</h5>
+                                <h5 className="card-title">
+                                    {item.name}
+                                </h5>
 
                                 <p className="card-text">
                                     {item.description}
@@ -56,7 +81,16 @@ function Menu() {
                                     {item.category}
                                 </p>
 
-                                <h5>${Number(item.price).toFixed(2)}</h5>
+                                <h5>
+                                    ${Number(item.price).toFixed(2)}
+                                </h5>
+
+                                <button
+                                    className="btn btn-dark mt-2"
+                                    onClick={() => addToCart(item)}
+                                >
+                                    Add to Cart
+                                </button>
                             </div>
                         </div>
                     </div>

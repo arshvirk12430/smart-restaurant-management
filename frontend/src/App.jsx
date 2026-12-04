@@ -6,6 +6,8 @@ import PlaceholderPage from "./pages/PlaceholderPage";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
 import Menu from "./pages/Menu";
+import Cart from "./pages/Cart";
+import MyOrders from "./pages/MyOrders";
 
 function App() {
   return (
@@ -18,10 +20,9 @@ function App() {
          <Route path="/menu" element={<Menu />} />
 
 
-          <Route
-            path="/cart"
-            element={<PlaceholderPage title="Your Cart" description="Your selected dishes will appear here." />}
-          />
+         <Route path="/cart" element={<Cart />} />
+
+
           <Route
             path="/reservations"
             element={<PlaceholderPage title="Reservations" description="Book a table for your next visit." />}
@@ -31,10 +32,7 @@ function App() {
 
          <Route path="/register" element={<Register />} />
 
-          <Route
-            path="/my-orders"
-            element={<PlaceholderPage title="My Orders" description="View your previous and current orders." />}
-          />
+         <Route path="/my-orders" element={<MyOrders />} />
           <Route
             path="/admin"
             element={<PlaceholderPage title="Admin Dashboard" description="Manage your restaurant from one place." />}
