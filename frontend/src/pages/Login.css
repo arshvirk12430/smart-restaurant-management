@@ -1,88 +1,205 @@
 
-/* Olive & Ember - Sign In Page */
+/* ===== LOGIN PAGE BACKGROUND ===== */
 
 .auth-page {
-  min-height: 85vh;
+  min-height: 82vh;
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 50px 20px;
-  background: #f6f3eb;
+  align-items: center;
+  padding: 55px 20px;
+  background:
+    radial-gradient(circle at 10% 15%, rgba(192, 167, 119, 0.16), transparent 30%),
+    radial-gradient(circle at 90% 85%, rgba(70, 86, 56, 0.12), transparent 30%),
+    #f7f5ef;
+  box-sizing: border-box;
 }
+
+/* ===== LOGIN CARD ===== */
 
 .auth-card {
+  position: relative;
   width: 100%;
-  max-width: 440px;
-  padding: 38px;
+  max-width: 450px;
+  padding: 45px 42px;
   background: #ffffff;
-  border-radius: 18px;
-  box-shadow: 0 12px 35px rgba(39, 48, 30, 0.10);
+  border: 1px solid #eae6dc;
+  border-radius: 20px;
+  box-shadow: 0 15px 45px rgba(45, 55, 35, 0.10);
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
-.auth-card h1 {
-  color: #34432c;
-  font-weight: 700;
+/* Decorative top border */
+
+.auth-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    #34432c,
+    #82936b,
+    #b49a6a
+  );
+}
+
+/* ===== BRAND NAME ===== */
+
+.auth-brand {
   text-align: center;
-  margin-bottom: 8px;
+  color: #9a8051;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  margin-bottom: 22px;
+}
+
+/* ===== HEADING ===== */
+
+.auth-card h1 {
+  text-align: center;
+  color: #34432c;
+  font-family: Georgia, serif;
+  font-size: 34px;
+  font-weight: 600;
+  margin: 0 0 12px;
 }
 
 .auth-subtitle {
   text-align: center;
-  color: #77796f;
-  margin-bottom: 30px;
+  color: #88877e;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 35px;
 }
 
-.auth-card .form-label {
-  color: #343b30;
+/* ===== FORM FIELDS ===== */
+
+.auth-form-group {
+  margin-bottom: 23px;
+}
+
+.auth-form-group label {
+  display: block;
+  color: #414a37;
+  font-size: 14px;
   font-weight: 600;
+  margin-bottom: 9px;
 }
 
-.auth-card .form-control {
-  min-height: 48px;
+.auth-form-group input {
+  width: 100%;
+  height: 49px;
+  padding: 0 15px;
+  box-sizing: border-box;
   border: 1px solid #deded5;
   border-radius: 9px;
-  padding: 10px 14px;
+  background: #fcfcfa;
+  color: #333333;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.25s ease;
 }
 
-.auth-card .form-control:focus {
-  border-color: #687b55;
-  box-shadow: 0 0 0 3px rgba(104, 123, 85, 0.15);
+.auth-form-group input::placeholder {
+  color: #aaa99f;
 }
+
+.auth-form-group input:focus {
+  border-color: #65764c;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(101, 118, 76, 0.12);
+}
+
+/* ===== ERROR MESSAGE ===== */
+
+.auth-error {
+  color: #a52b25;
+  background: #fff1ef;
+  border: 1px solid #f0c9c5;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+
+/* ===== SIGN IN BUTTON ===== */
 
 .auth-button {
   width: 100%;
-  min-height: 48px;
-  margin-top: 12px;
-  background: #34432c;
+  height: 51px;
+  margin-top: 8px;
   border: none;
   border-radius: 9px;
-  color: white;
+  background: #3d4d32;
+  color: #ffffff;
+  font-size: 15px;
   font-weight: 600;
-  transition: background 0.2s ease;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(61, 77, 50, 0.18);
+  transition: all 0.25s ease;
 }
 
 .auth-button:hover {
-  background: #526642;
+  background: #283722;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(61, 77, 50, 0.25);
 }
+
+.auth-button:active {
+  transform: translateY(0);
+}
+
+.auth-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ===== REGISTER LINK ===== */
 
 .auth-footer {
   text-align: center;
-  margin-top: 22px;
-  color: #77796f;
+  color: #85857c;
+  font-size: 13px;
+  margin: 27px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid #efeee8;
 }
 
 .auth-footer a {
-  color: #526642;
-  font-weight: 600;
+  color: #526541;
+  font-weight: 700;
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .auth-footer a:hover {
+  color: #283722;
   text-decoration: underline;
 }
 
-@media (max-width: 480px) {
+/* ===== MOBILE RESPONSIVENESS ===== */
+
+@media (max-width: 520px) {
+  .auth-page {
+    padding: 35px 16px;
+  }
+
   .auth-card {
-    padding: 26px 20px;
+    padding: 38px 25px;
+    border-radius: 15px;
+  }
+
+  .auth-card h1 {
+    font-size: 29px;
+  }
+
+  .auth-subtitle {
+    font-size: 13px;
   }
 }

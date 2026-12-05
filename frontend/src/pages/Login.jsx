@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
@@ -46,13 +47,10 @@ function Login() {
         throw new Error(data.message || "Login failed.");
       }
 
-      // Save login information for this browser session
       sessionStorage.setItem("token", data.token);
       sessionStorage.setItem("user", JSON.stringify(data.user));
 
-      // Redirect after successful login
       navigate("/");
-
     } catch (err) {
       setError(err.message || "Unable to connect to server.");
     } finally {
@@ -61,42 +59,67 @@ function Login() {
   };
 
   return (
-    <div className="register-container">
-      <h1>Welcome Back!</h1>
-      <p>Sign in to your Olive & Ember account.</p>
+    <div className="auth-page">
+      <div className="auth-card">
 
-      <form onSubmit={handleSubmit}>
-        <label>Email Address</label>
-        <input
-          type="email"
-          name="email"
-          placeholder="Enter your email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-        />
+        <div className="auth-brand">OLIVE & EMBER</div>
 
-        <label>Password</label>
-        <input
-          type="password"
-          name="password"
-          placeholder="Enter your password"
-          value={formData.password}
-          onChange={handleChange}
-          required
-        />
+        <h1>Welcome Back!</h1>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Signing In..." : "Sign In"}
-        </button>
-      </form>
+        <p className="auth-subtitle">
+          Sign in to your Olive & Ember account.
+        </p>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+        <form onSubmit={handleSubmit}>
 
-      <p>
-        Don't have an account?{" "}
-        <Link to="/register">Create an Account</Link>
-      </p>
+          <div className="auth-form-group">
+            <label htmlFor="email">Email Address</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              placeholder="Enter your email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="auth-form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              name="password"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          {error && (
+            <div className="auth-error">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="auth-button"
+            disabled={loading}
+          >
+            {loading ? "Signing In..." : "Sign In"}
+          </button>
+
+        </form>
+
+        <p className="auth-footer">
+          Don't have an account?{" "}
+          <Link to="/register">Create an Account</Link>
+        </p>
+
+      </div>
     </div>
   );
 }

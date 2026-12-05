@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import "./Reservations.css";
 
 function Reservations() {
   const [form, setForm] = useState({
@@ -32,7 +33,7 @@ function Reservations() {
       const data = await response.json();
 
       if (response.ok) {
-        setReservations(data.reservations);
+        setReservations(data.reservations || []);
       }
     } catch (err) {
       console.error("Could not load reservations:", err);
@@ -79,7 +80,7 @@ function Reservations() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message);
+        throw new Error(data.message || "Reservation failed.");
       }
 
       setMessage(
@@ -93,71 +94,99 @@ function Reservations() {
         special_requests: ""
       });
 
-      fetchReservations();
+      await fetchReservations();
 
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to create reservation.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="container py-5">
-      <h1 className="text-center mb-3">Reserve a Table</h1>
+    <div className="reservation-page">
 
-      <p className="text-center mb-4">
-        Join us at Olive & Ember for a memorable dining experience.
-      </p>
+      {/* RESERVATION FORM */}
 
-      <div className="card shadow-sm p-4 mx-auto" style={{ maxWidth: "600px" }}>
-        <form onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label className="form-label">Reservation Date</label>
-            <input
-              type="date"
-              name="reservation_date"
-              className="form-control"
-              value={form.reservation_date}
-              onChange={handleChange}
-              min={new Date().toLocaleDateString("en-CA")}
-              required
-            />
+      <div className="reservation-card">
+
+        <div className="reservation-brand">
+          OLIVE & EMBER
+        </div>
+
+        <h1>Reserve Your Table</h1>
+
+        <p className="reservation-subtitle">
+          An unforgettable dining experience awaits.
+          Book your table and let us take care of the rest.
+        </p>
+
+        {message && (
+          <div className="reservation-message reservation-success">
+            {message}
+          </div>
+        )}
+
+        {error && (
+          <div className="reservation-message reservation-error">
+            {error}
+          </div>
+        )}
+
+        <form
+          className="reservation-form"
+          onSubmit={handleSubmit}
+        >
+
+          <div className="reservation-form-row">
+
+            <div className="reservation-form-group">
+              <label>Reservation Date</label>
+              <input
+                type="date"
+                name="reservation_date"
+                value={form.reservation_date}
+                onChange={handleChange}
+                min={new Date().toLocaleDateString("en-CA")}
+                required
+              />
+            </div>
+
+            <div className="reservation-form-group">
+              <label>Reservation Time</label>
+              <input
+                type="time"
+                name="reservation_time"
+                value={form.reservation_time}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
           </div>
 
-          <div className="mb-3">
-            <label className="form-label">Reservation Time</label>
-            <input
-              type="time"
-              name="reservation_time"
-              className="form-control"
-              value={form.reservation_time}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="mb-3">
-            <label className="form-label">Number of Guests</label>
-            <input
-              type="number"
+          <div className="reservation-form-group">
+            <label>Number of Guests</label>
+            <select
               name="guests"
-              className="form-control"
-              min="1"
-              max="20"
               value={form.guests}
               onChange={handleChange}
               required
-            />
+            >
+              {Array.from({ length: 20 }, (_, i) => i + 1).map((number) => (
+                <option key={number} value={number}>
+                  {number} {number === 1 ? "Guest" : "Guests"}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="mb-3">
-            <label className="form-label">Special Requests</label>
+          <div className="reservation-form-group">
+            <label>Special Requests</label>
             <textarea
               name="special_requests"
-              className="form-control"
-              rows="3"
-              placeholder="Any special requests?"
+              rows="4"
+              placeholder="Birthday celebration, window seating, dietary requirements..."
               value={form.special_requests}
               onChange={handleChange}
             />
@@ -165,44 +194,91 @@ function Reservations() {
 
           <button
             type="submit"
-            className="btn btn-dark w-100"
+            className="reservation-submit"
             disabled={loading}
           >
-            {loading ? "Booking..." : "Confirm Reservation"}
+            {loading ? "Booking Your Table..." : "Confirm Reservation"}
           </button>
+
         </form>
 
-        {message && (
-          <div className="alert alert-success mt-3">{message}</div>
+        {!token && (
+          <p className="reservation-login-note">
+            Please log in to book your table.
+          </p>
         )}
 
-        {error && (
-          <div className="alert alert-danger mt-3">{error}</div>
-        )}
       </div>
 
-      <div className="mt-5">
-        <h2 className="text-center mb-4">My Reservations</h2>
+      {/* MY RESERVATIONS */}
+
+      <div className="my-reservations">
+
+        <h2>My Reservations</h2>
+
+        <p className="reservation-history-subtitle">
+          Your upcoming and previous dining experiences.
+        </p>
 
         {!token ? (
-          <p className="text-center">Please log in to view your reservations.</p>
+          <div className="reservation-empty">
+            Please log in to view your reservations.
+          </div>
         ) : reservations.length === 0 ? (
-          <p className="text-center">You have no reservations yet.</p>
+          <div className="reservation-empty">
+            You have no reservations yet. Your bookings will appear here.
+          </div>
         ) : (
-          reservations.map((reservation) => (
-            <div className="card p-3 mb-3" key={reservation.id}>
-              <h5>Reservation #{reservation.id}</h5>
-              <p>Date: {new Date(reservation.reservation_date).toLocaleDateString()}</p>
-              <p>Time: {String(reservation.reservation_time).slice(0, 5)}</p>
-              <p>Guests: {reservation.guests}</p>
-              <p>Status: {reservation.status}</p>
-              {reservation.special_requests && (
-                <p>Special Requests: {reservation.special_requests}</p>
-              )}
-            </div>
-          ))
+          <div className="reservation-list">
+
+            {reservations.map((reservation) => (
+              <div
+                className="reservation-item"
+                key={reservation.id}
+              >
+
+                <div className="reservation-item-header">
+                  <h3>Reservation #{reservation.id}</h3>
+
+                  <span className={`reservation-status status-${reservation.status}`}>
+                    {reservation.status}
+                  </span>
+                </div>
+
+                <div className="reservation-details">
+
+                  <p>
+                    <strong>Date:</strong>{" "}
+                    {new Date(reservation.reservation_date).toLocaleDateString()}
+                  </p>
+
+                  <p>
+                    <strong>Time:</strong>{" "}
+                    {String(reservation.reservation_time).slice(0, 5)}
+                  </p>
+
+                  <p>
+                    <strong>Guests:</strong>{" "}
+                    {reservation.guests}
+                  </p>
+
+                  {reservation.special_requests && (
+                    <p>
+                      <strong>Special Requests:</strong>{" "}
+                      {reservation.special_requests}
+                    </p>
+                  )}
+
+                </div>
+
+              </div>
+            ))}
+
+          </div>
         )}
+
       </div>
+
     </div>
   );
 }

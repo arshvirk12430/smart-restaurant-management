@@ -14,6 +14,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminReservations from "./pages/AdminReservations";
 import AdminOrders from "./pages/AdminOrders";
 import AdminMenu from "./pages/AdminMenu";
+import "./pages/Login.css";
 
 function App() {
   return (

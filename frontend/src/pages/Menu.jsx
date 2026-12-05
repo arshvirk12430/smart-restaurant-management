@@ -1,5 +1,5 @@
-
 import { useEffect, useRef, useState } from "react";
+import "./Menu.css";
 
 function Menu() {
     const [menuItems, setMenuItems] = useState([]);
@@ -9,7 +9,6 @@ function Menu() {
 
     const messageTimer = useRef(null);
 
-    // Show a message and automatically hide it
     const showMessage = (text, type = "success") => {
         setMessage({ text, type });
 
@@ -35,7 +34,7 @@ function Menu() {
                     throw new Error(data.message || "Failed to load menu.");
                 }
 
-                setMenuItems(data.items);
+                setMenuItems(data.items || []);
             } catch (err) {
                 setError(err.message);
             } finally {
@@ -52,7 +51,6 @@ function Menu() {
         };
     }, []);
 
-    // Add item to cart
     const addToCart = (item) => {
         try {
             const cart = JSON.parse(
@@ -83,63 +81,92 @@ function Menu() {
         }
     };
 
-    if (loading) return <h2>Loading menu...</h2>;
+    if (loading) {
+        return (
+            <div className="menu-loading">
+                <div className="menu-spinner"></div>
+                <p>Preparing our delicious menu...</p>
+            </div>
+        );
+    }
 
-    if (error) return <p className="alert alert-danger">{error}</p>;
+    if (error) {
+        return (
+            <div className="menu-page">
+                <p className="menu-message menu-error">{error}</p>
+            </div>
+        );
+    }
 
     return (
-        <div className="container py-5">
-            <h1 className="text-center mb-4">Our Menu</h1>
+        <div className="menu-page">
+            <div className="menu-container">
 
-            <p className="text-center mb-4">
-                Discover delicious dishes at Olive & Ember.
-            </p>
+                <div className="menu-heading">
+                    <span className="menu-brand">OLIVE & EMBER</span>
 
-            {/* Inline success/error message */}
-            {message && (
-                <div
-                    className={`alert ${
-                        message.type === "success"
-                            ? "alert-success"
-                            : "alert-danger"
-                    } text-center`}
-                    role="status"
-                >
-                    {message.text}
+                    <h1>Our Menu</h1>
+
+                    <p>
+                        Thoughtfully prepared dishes, fresh ingredients,
+                        and unforgettable flavours.
+                    </p>
+
+                    <div className="menu-heading-line"></div>
                 </div>
-            )}
 
-            <div className="row">
-                {menuItems.map((item) => (
-                    <div className="col-md-4 mb-4" key={item.id}>
-                        <div className="card h-100 shadow-sm">
-                            <div className="card-body">
-                                <h5 className="card-title">
-                                    {item.name}
-                                </h5>
-
-                                <p className="card-text">
-                                    {item.description}
-                                </p>
-
-                                <p className="text-muted">
-                                    {item.category}
-                                </p>
-
-                                <h5>
-                                    ${Number(item.price).toFixed(2)}
-                                </h5>
-
-                                <button
-                                    className="btn btn-dark mt-2"
-                                    onClick={() => addToCart(item)}
-                                >
-                                    Add to Cart
-                                </button>
-                            </div>
-                        </div>
+                {message && (
+                    <div
+                        className={`menu-message ${
+                            message.type === "success"
+                                ? "menu-success"
+                                : "menu-error"
+                        }`}
+                        role="status"
+                    >
+                        {message.text}
                     </div>
-                ))}
+                )}
+
+                {menuItems.length === 0 ? (
+                    <div className="menu-empty">
+                        <h3>Our menu is being prepared.</h3>
+                        <p>Please check back soon for something delicious.</p>
+                    </div>
+                ) : (
+                    <div className="menu-grid">
+                        {menuItems.map((item) => (
+                            <div className="menu-card" key={item.id}>
+                                <div className="menu-card-content">
+                                    <span className="menu-category">
+                                        {item.category}
+                                    </span>
+
+                                    <h2>{item.name}</h2>
+
+                                    <p className="menu-description">
+                                        {item.description}
+                                    </p>
+
+                                    <div className="menu-card-bottom">
+                                        <span className="menu-price">
+                                            ${Number(item.price).toFixed(2)}
+                                        </span>
+
+                                        <button
+                                            className="menu-add-button"
+                                            onClick={() => addToCart(item)}
+                                        >
+                                            Add to Cart
+                                            <span>+</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
             </div>
         </div>
     );
