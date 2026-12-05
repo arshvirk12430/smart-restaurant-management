@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 
 const emptyForm = {
@@ -18,10 +18,27 @@ function AdminMenu() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [pendingDeleteId, setPendingDeleteId] = useState(null);
+
+  const messageTimer = useRef(null);
 
   const token = sessionStorage.getItem("token");
   const user = JSON.parse(sessionStorage.getItem("user") || "null");
 
+  // Show an inline message for 3 seconds
+  const showMessage = (text, type = "success") => {
+    setMessage({ text, type });
+
+    if (messageTimer.current) {
+      clearTimeout(messageTimer.current);
+    }
+
+    messageTimer.current = setTimeout(() => {
+      setMessage(null);
+    }, 3000);
+  };
+
+  // Fetch all menu items
   const fetchItems = async () => {
     try {
       const response = await fetch(
@@ -41,8 +58,11 @@ function AdminMenu() {
 
       setItems(data.items || []);
       setError("");
+      return true;
+
     } catch (err) {
       setError(err.message);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -54,20 +74,28 @@ function AdminMenu() {
     } else {
       setLoading(false);
     }
+
+    return () => {
+      if (messageTimer.current) {
+        clearTimeout(messageTimer.current);
+      }
+    };
   }, []);
 
+  // Handle form changes
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
-    setForm({
-      ...form,
+    setForm((previousForm) => ({
+      ...previousForm,
       [name]: type === "checkbox" ? checked : value
-    });
+    }));
   };
 
+  // Add or edit menu item
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage("");
+    setMessage(null);
     setError("");
 
     try {
@@ -93,15 +121,26 @@ function AdminMenu() {
         throw new Error(data.message || "Unable to save menu item.");
       }
 
-      setMessage(data.message);
+      const successMessage = data.message ||
+        (editingId
+          ? "Menu item updated successfully!"
+          : "Menu item added successfully!");
+
       setForm(emptyForm);
       setEditingId(null);
-      await fetchItems();
+
+      const refreshed = await fetchItems();
+
+      if (refreshed) {
+        showMessage(successMessage, "success");
+      }
+
     } catch (err) {
-      setError(err.message);
+      showMessage(err.message, "error");
     }
   };
 
+  // Load item into edit form
   const handleEdit = (item) => {
     setEditingId(item.id);
 
@@ -114,16 +153,22 @@ function AdminMenu() {
       is_available: Boolean(item.is_available)
     });
 
-    setMessage("");
+    setMessage(null);
     setError("");
+    setPendingDeleteId(null);
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Remove this item from the customer menu?")) {
-      return;
-    }
+  // Show inline removal confirmation
+  const handleDelete = (id) => {
+    setPendingDeleteId(id);
+    setMessage(null);
+    setError("");
+  };
 
+  // Confirm removal
+  const confirmDelete = async (id) => {
     try {
       const response = await fetch(
         `http://localhost:5000/api/admin/menu/${id}`,
@@ -141,18 +186,29 @@ function AdminMenu() {
         throw new Error(data.message || "Unable to remove item.");
       }
 
-      setMessage(data.message);
-      await fetchItems();
+      setPendingDeleteId(null);
+
+      const refreshed = await fetchItems();
+
+      if (refreshed) {
+        showMessage(
+          data.message || "Menu item removed successfully!",
+          "success"
+        );
+      }
+
     } catch (err) {
-      setError(err.message);
+      setPendingDeleteId(null);
+      showMessage(err.message, "error");
     }
   };
 
+  // Cancel editing
   const cancelEdit = () => {
     setEditingId(null);
     setForm(emptyForm);
     setError("");
-    setMessage("");
+    setMessage(null);
   };
 
   if (!token || user?.role !== "admin") {
@@ -162,18 +218,32 @@ function AdminMenu() {
   return (
     <div className="container py-5">
       <h1 className="mb-2">Manage Menu</h1>
+
       <p className="text-muted mb-4">
         Add, edit, and manage restaurant menu items.
       </p>
 
+      {/* Inline success and error messages */}
       {message && (
-        <div className="alert alert-success">{message}</div>
+        <div
+          className={`alert ${
+            message.type === "success"
+              ? "alert-success"
+              : "alert-danger"
+          } text-center`}
+          role="status"
+        >
+          {message.text}
+        </div>
       )}
 
       {error && (
-        <div className="alert alert-danger">{error}</div>
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
       )}
 
+      {/* Add and Edit Form */}
       <div className="card shadow-sm p-4 mb-5">
         <h3 className="mb-3">
           {editingId ? "Edit Menu Item" : "Add New Menu Item"}
@@ -181,6 +251,7 @@ function AdminMenu() {
 
         <form onSubmit={handleSubmit}>
           <div className="row g-3">
+
             <div className="col-md-6">
               <label className="form-label">Dish Name</label>
               <input
@@ -269,10 +340,12 @@ function AdminMenu() {
                 </button>
               )}
             </div>
+
           </div>
         </form>
       </div>
 
+      {/* Existing Menu Items */}
       <h3 className="mb-3">Existing Menu Items</h3>
 
       {loading ? (
@@ -282,6 +355,7 @@ function AdminMenu() {
       ) : (
         <div className="table-responsive">
           <table className="table table-bordered table-hover align-middle">
+
             <thead className="table-dark">
               <tr>
                 <th>Dish</th>
@@ -300,29 +374,61 @@ function AdminMenu() {
                     <br />
                     <small>{item.description}</small>
                   </td>
+
                   <td>{item.category}</td>
-                  <td>${Number(item.price).toFixed(2)}</td>
+
+                  <td>
+                    ${Number(item.price).toFixed(2)}
+                  </td>
+
                   <td>
                     {item.is_available ? "Available" : "Unavailable"}
                   </td>
-                  <td>
-                    <button
-                      className="btn btn-sm btn-primary me-2 mb-1"
-                      onClick={() => handleEdit(item)}
-                    >
-                      Edit
-                    </button>
 
-                    <button
-                      className="btn btn-sm btn-danger mb-1"
-                      onClick={() => handleDelete(item.id)}
-                    >
-                      Remove
-                    </button>
+                  <td>
+                    {pendingDeleteId === item.id ? (
+                      <div className="p-2 border rounded">
+                        <p className="mb-2">
+                          Remove <strong>{item.name}</strong> from the
+                          customer menu?
+                        </p>
+
+                        <button
+                          className="btn btn-sm btn-danger me-2 mb-1"
+                          onClick={() => confirmDelete(item.id)}
+                        >
+                          Yes, Remove
+                        </button>
+
+                        <button
+                          className="btn btn-sm btn-secondary mb-1"
+                          onClick={() => setPendingDeleteId(null)}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          className="btn btn-sm btn-primary me-2 mb-1"
+                          onClick={() => handleEdit(item)}
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          className="btn btn-sm btn-danger mb-1"
+                          onClick={() => handleDelete(item.id)}
+                        >
+                          Remove
+                        </button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
+
           </table>
         </div>
       )}

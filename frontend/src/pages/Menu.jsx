@@ -1,10 +1,26 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 function Menu() {
     const [menuItems, setMenuItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [message, setMessage] = useState(null);
+
+    const messageTimer = useRef(null);
+
+    // Show a message and automatically hide it
+    const showMessage = (text, type = "success") => {
+        setMessage({ text, type });
+
+        if (messageTimer.current) {
+            clearTimeout(messageTimer.current);
+        }
+
+        messageTimer.current = setTimeout(() => {
+            setMessage(null);
+        }, 3000);
+    };
 
     useEffect(() => {
         const fetchMenu = async () => {
@@ -28,41 +44,70 @@ function Menu() {
         };
 
         fetchMenu();
+
+        return () => {
+            if (messageTimer.current) {
+                clearTimeout(messageTimer.current);
+            }
+        };
     }, []);
 
     // Add item to cart
     const addToCart = (item) => {
-        const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+        try {
+            const cart = JSON.parse(
+                localStorage.getItem("cart") || "[]"
+            );
 
-        const existingItem = cart.find(
-            cartItem => cartItem.id === item.id
-        );
+            const existingItem = cart.find(
+                cartItem => cartItem.id === item.id
+            );
 
-        if (existingItem) {
-            existingItem.quantity += 1;
-        } else {
-            cart.push({
-                ...item,
-                quantity: 1
-            });
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    ...item,
+                    quantity: 1
+                });
+            }
+
+            localStorage.setItem("cart", JSON.stringify(cart));
+
+            showMessage(`${item.name} added to cart!`, "success");
+        } catch (err) {
+            showMessage(
+                "Unable to add this item to your cart.",
+                "error"
+            );
         }
-
-        localStorage.setItem("cart", JSON.stringify(cart));
-
-        alert(`${item.name} added to cart!`);
     };
 
     if (loading) return <h2>Loading menu...</h2>;
 
-    if (error) return <p>{error}</p>;
+    if (error) return <p className="alert alert-danger">{error}</p>;
 
     return (
         <div className="container py-5">
             <h1 className="text-center mb-4">Our Menu</h1>
 
-            <p className="text-center mb-5">
+            <p className="text-center mb-4">
                 Discover delicious dishes at Olive & Ember.
             </p>
+
+            {/* Inline success/error message */}
+            {message && (
+                <div
+                    className={`alert ${
+                        message.type === "success"
+                            ? "alert-success"
+                            : "alert-danger"
+                    } text-center`}
+                    role="status"
+                >
+                    {message.text}
+                </div>
+            )}
 
             <div className="row">
                 {menuItems.map((item) => (

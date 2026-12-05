@@ -1,14 +1,30 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 
 function AdminReservations() {
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState(null);
+
+  const messageTimer = useRef(null);
 
   const token = sessionStorage.getItem("token");
   const user = JSON.parse(sessionStorage.getItem("user") || "null");
+
+  // Show an inline message
+  const showMessage = (text, type = "success") => {
+    setMessage({ text, type });
+
+    if (messageTimer.current) {
+      clearTimeout(messageTimer.current);
+    }
+
+    messageTimer.current = setTimeout(() => {
+      setMessage(null);
+    }, 3000);
+  };
 
   const fetchReservations = async () => {
     try {
@@ -28,8 +44,12 @@ function AdminReservations() {
       }
 
       setReservations(data.reservations || []);
+      setError("");
+      return true;
+
     } catch (err) {
       setError(err.message);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -41,8 +61,15 @@ function AdminReservations() {
     } else {
       setLoading(false);
     }
+
+    return () => {
+      if (messageTimer.current) {
+        clearTimeout(messageTimer.current);
+      }
+    };
   }, []);
 
+  // Update reservation status
   const updateStatus = async (id, status) => {
     try {
       const response = await fetch(
@@ -63,9 +90,17 @@ function AdminReservations() {
         throw new Error(data.message || "Unable to update reservation.");
       }
 
-      await fetchReservations();
+      const refreshed = await fetchReservations();
+
+      if (refreshed) {
+        showMessage(
+          `Reservation #${id} status updated successfully!`,
+          "success"
+        );
+      }
+
     } catch (err) {
-      alert(err.message);
+      showMessage(err.message, "error");
     }
   };
 
@@ -76,9 +111,24 @@ function AdminReservations() {
   return (
     <div className="container py-5">
       <h1 className="mb-2">Manage Reservations</h1>
+
       <p className="text-muted mb-4">
         View customer bookings and manage their reservation status.
       </p>
+
+      {/* Inline success or error message */}
+      {message && (
+        <div
+          className={`alert ${
+            message.type === "success"
+              ? "alert-success"
+              : "alert-danger"
+          } text-center`}
+          role="status"
+        >
+          {message.text}
+        </div>
+      )}
 
       {loading ? (
         <h4>Loading reservations...</h4>
@@ -109,16 +159,23 @@ function AdminReservations() {
               {reservations.map((reservation) => (
                 <tr key={reservation.id}>
                   <td>{reservation.id}</td>
+
                   <td>{reservation.customer_name}</td>
+
                   <td>{reservation.customer_email}</td>
+
                   <td>
                     {String(reservation.reservation_date).slice(0, 10)}
                   </td>
+
                   <td>
                     {String(reservation.reservation_time).slice(0, 5)}
                   </td>
+
                   <td>{reservation.guests}</td>
+
                   <td>{reservation.special_requests || "None"}</td>
+
                   <td>
                     <span
                       className={`badge ${
@@ -132,6 +189,7 @@ function AdminReservations() {
                       {reservation.status}
                     </span>
                   </td>
+
                   <td>
                     <select
                       className="form-select"

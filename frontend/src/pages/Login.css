@@ -1,0 +1,88 @@
+
+/* Olive & Ember - Sign In Page */
+
+.auth-page {
+  min-height: 85vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 20px;
+  background: #f6f3eb;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 38px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(39, 48, 30, 0.10);
+}
+
+.auth-card h1 {
+  color: #34432c;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.auth-subtitle {
+  text-align: center;
+  color: #77796f;
+  margin-bottom: 30px;
+}
+
+.auth-card .form-label {
+  color: #343b30;
+  font-weight: 600;
+}
+
+.auth-card .form-control {
+  min-height: 48px;
+  border: 1px solid #deded5;
+  border-radius: 9px;
+  padding: 10px 14px;
+}
+
+.auth-card .form-control:focus {
+  border-color: #687b55;
+  box-shadow: 0 0 0 3px rgba(104, 123, 85, 0.15);
+}
+
+.auth-button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  background: #34432c;
+  border: none;
+  border-radius: 9px;
+  color: white;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.auth-button:hover {
+  background: #526642;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 22px;
+  color: #77796f;
+}
+
+.auth-footer a {
+  color: #526642;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 26px 20px;
+  }
+}

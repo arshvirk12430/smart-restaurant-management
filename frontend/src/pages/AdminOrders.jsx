@@ -1,14 +1,30 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 
 function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState(null);
+
+  const messageTimer = useRef(null);
 
   const token = sessionStorage.getItem("token");
   const user = JSON.parse(sessionStorage.getItem("user") || "null");
+
+  // Show an inline message
+  const showMessage = (text, type = "success") => {
+    setMessage({ text, type });
+
+    if (messageTimer.current) {
+      clearTimeout(messageTimer.current);
+    }
+
+    messageTimer.current = setTimeout(() => {
+      setMessage(null);
+    }, 3000);
+  };
 
   const fetchOrders = async () => {
     try {
@@ -33,23 +49,30 @@ function AdminOrders() {
           if (!acc[item.id]) {
             acc[item.id] = {
               ...item,
+              customer_email: item.customer_email || item.email,
               items: []
             };
           }
 
-          acc[item.id].items.push({
-            name: item.item_name,
-            quantity: item.quantity,
-            price: item.item_price
-          });
+          if (item.item_name) {
+            acc[item.id].items.push({
+              name: item.item_name,
+              quantity: item.quantity,
+              price: item.item_price ?? item.price
+            });
+          }
 
           return acc;
         }, {})
       );
 
       setOrders(grouped);
+      setError("");
+      return true;
+
     } catch (err) {
       setError(err.message);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -61,8 +84,15 @@ function AdminOrders() {
     } else {
       setLoading(false);
     }
+
+    return () => {
+      if (messageTimer.current) {
+        clearTimeout(messageTimer.current);
+      }
+    };
   }, []);
 
+  // Update order status
   const updateStatus = async (id, status) => {
     try {
       const response = await fetch(
@@ -83,9 +113,17 @@ function AdminOrders() {
         throw new Error(data.message || "Unable to update order.");
       }
 
-      await fetchOrders();
+      const refreshed = await fetchOrders();
+
+      if (refreshed) {
+        showMessage(
+          `Order #${id} status updated successfully!`,
+          "success"
+        );
+      }
+
     } catch (err) {
-      alert(err.message);
+      showMessage(err.message, "error");
     }
   };
 
@@ -96,9 +134,24 @@ function AdminOrders() {
   return (
     <div className="container py-5">
       <h1 className="mb-2">Manage Orders</h1>
+
       <p className="text-muted mb-4">
         Review customer orders and update their status.
       </p>
+
+      {/* Inline success or error message */}
+      {message && (
+        <div
+          className={`alert ${
+            message.type === "success"
+              ? "alert-success"
+              : "alert-danger"
+          } text-center`}
+          role="status"
+        >
+          {message.text}
+        </div>
+      )}
 
       {loading ? (
         <h4>Loading orders...</h4>
@@ -126,11 +179,13 @@ function AdminOrders() {
               {orders.map((order) => (
                 <tr key={order.id}>
                   <td>#{order.id}</td>
+
                   <td>
                     {order.customer_name || "Customer"}
                     <br />
                     <small>{order.customer_email}</small>
                   </td>
+
                   <td>
                     {order.items.map((item, index) => (
                       <div key={index}>
@@ -138,10 +193,13 @@ function AdminOrders() {
                       </div>
                     ))}
                   </td>
+
                   <td>
                     ${Number(order.total_amount).toFixed(2)}
                   </td>
+
                   <td>{order.status}</td>
+
                   <td>
                     <select
                       className="form-select"
