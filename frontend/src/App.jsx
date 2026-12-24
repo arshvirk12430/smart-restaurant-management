@@ -1,0 +1,61 @@
+
+import { Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import Home from "./pages/Home";
+import PlaceholderPage from "./pages/PlaceholderPage";
+import Register from "./pages/Register";
+import Login from "./pages/Login";
+import Menu from "./pages/Menu";
+import Cart from "./pages/Cart";
+import MyOrders from "./pages/MyOrders";
+import Reservations from "./pages/Reservations";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminReservations from "./pages/AdminReservations";
+import AdminOrders from "./pages/AdminOrders";
+import AdminMenu from "./pages/AdminMenu";
+import "./pages/Login.css";
+
+function App() {
+  return (
+    <>
+      <Navbar />
+
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/menu" element={<Menu />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/reservations" element={<Reservations />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+         <Route path="/my-orders" element={<MyOrders />} />
+
+
+<Route path="/admin" element={<AdminDashboard />} />
+
+<Route
+  path="/admin/menu"
+  element={<AdminMenu />}
+/>
+<Route path="/admin/orders" element={<AdminOrders />} />
+
+<Route
+  path="/admin/reservations"
+  element={<AdminReservations />}
+/>
+
+
+          <Route
+            path="*"
+            element={<PlaceholderPage title="Page Not Found" description="The page you requested does not exist." />}
+          />
+        </Routes>
+      </main>
+
+      <Footer />
+    </>
+  );
+}
+
+export default App;
